@@ -73,3 +73,20 @@ def get_transaction_by_id(transaction_id: int) -> dict[str, int|str|float] | Non
         return None
     
     return dict(row)
+
+def get_transaction_summary()->dict[str, int|float]:
+    connection = get_connection()
+    cursor = connection.cursor()
+    cursor.execute(
+        """
+        SELECT
+            count(*) as total_transactions,
+            SUM(amount) as total_amount,
+            AVG(amount) as average_amount
+        FROM transactions
+        """
+    )
+
+    row = cursor.fetchone()
+    connection.close()
+    return dict(row)

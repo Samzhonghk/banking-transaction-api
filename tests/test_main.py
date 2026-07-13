@@ -31,3 +31,13 @@ def test_get_transaction_by_id_not_found():
     res = client.get("/transactions/99999")
     assert res.status_code == 404
     assert res.json() == {"detail": "Transaction not found"}
+
+
+def test_summary():
+    res = client.get("/summary")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["total_transactions"] == 3
+    assert data["total_amount"] == 386.39
+    assert "average_amount" in data
+
