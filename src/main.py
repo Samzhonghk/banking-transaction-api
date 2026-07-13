@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from src.repository import get_ts
 app = FastAPI(title="Banking Transaction API")
 
 
@@ -8,15 +9,4 @@ def health_check()->dict[str, str]:
 
 @app.get("/transactions")
 def get_transactions_list()->list[dict[str, str|int|float]]:
-    return [
-        {
-            "transaction_id": 1001,
-            "account_id": 101,
-            "merchant_id": 201,
-            "transaction_time": "2024-02-01 09:15:00",
-            "amount": 85.4,
-            "currency": "NZD",
-            "status": "approved",
-            "channel": "card",
-        }
-    ]
+    return get_ts()
