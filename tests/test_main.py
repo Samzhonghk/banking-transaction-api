@@ -41,3 +41,19 @@ def test_summary():
     assert data["total_amount"] == 386.39
     assert "average_amount" in data
 
+def test_summary_by_status():
+    res = client.get("/summary/by-status")
+    assert res.status_code == 200
+    data = res.json()
+    assert "status" in data[0]
+    assert "transaction_count" in data[0]
+    assert "total_amount" in data[0]
+
+
+
+def test_transactions_invalid_status():
+    res = client.get("/transactions?status=random")
+    assert res.status_code == 400
+    assert res.json() == {
+        "detail": "Invalid status"
+    }

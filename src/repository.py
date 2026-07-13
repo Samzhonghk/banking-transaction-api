@@ -90,3 +90,23 @@ def get_transaction_summary()->dict[str, int|float]:
     row = cursor.fetchone()
     connection.close()
     return dict(row)
+
+def get_transaction_summary_by_status()->list[dict[str, int|float]]:
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        """
+        SELECT
+            status, 
+            count(*) as transaction_count,
+            SUM(amount) as total_amount
+        FROM transactions
+        GROUP BY status
+        ORDER BY status
+        """
+    )
+
+    rows = cursor.fetchall()
+    connection.close()
+    return [dict(row) for row in rows]
