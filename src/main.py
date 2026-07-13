@@ -9,8 +9,8 @@ def health_check()->dict[str, str]:
     return {"status": "ok"}
 
 @app.get("/transactions")
-def get_transactions_list()->list[dict[str, str|int|float]]:
-    return get_ts()
+def get_transactions_list(status: str|None=None)->list[dict[str, str|int|float]]:
+    return get_ts(status)
 
 
 @app.get("/transactions/{transaction_id}")

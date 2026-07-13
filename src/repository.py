@@ -1,9 +1,54 @@
 from src.database import get_connection
 
-def get_ts()-> list[dict[str, int|float|str]]:
+def get_ts(status: str|None=None)-> list[dict[str, int|float|str]]:
     connection = get_connection()
     cursor = connection.cursor()
 
+    if status is None:
+
+        cursor.execute(
+            """
+            SELECT
+                transaction_id,
+                account_id,
+                merchant_id,
+                transaction_time,
+                amount,
+                currency,
+                status,
+                channel
+            FROM transactions
+            ORDER BY transaction_id;
+            """
+        )
+    else:
+        cursor.execute(
+            """
+            SELECT
+                transaction_id,
+                account_id,
+                merchant_id,
+                transaction_time,
+                amount,
+                currency,
+                status,
+                channel
+            FROM transactions
+            WHERE status = ?
+            ORDER BY transaction_id;
+            """,
+            (status,),
+        )
+
+    rows = cursor.fetchall()
+    connection.close()
+
+    return [dict(row) for row in rows]
+
+
+def get_transaction_by_id(transaction_id: int) -> dict[str, int|str|float] | None:
+    connection = get_connection()
+    cursor = connection.cursor()
     cursor.execute(
         """
         SELECT
@@ -16,11 +61,15 @@ def get_ts()-> list[dict[str, int|float|str]]:
             status,
             channel
         FROM transactions
-        ORDER BY transaction_id;
-        """
+        WHERE transaction_id = ?
+        """,
+        (transaction_id,),
     )
 
-    rows = cursor.fetchall()
-    connection.close()
+    row = cursor.fetchone()
+    cursor.close()
 
-    return [dict(row) for row in rows]
+    if row is None:
+        return None
+    
+    return dict(row)
