@@ -1,7 +1,7 @@
 from fastapi import FastAPI, HTTPException, Query
 from src.config import load_config
 from src.schemas import StatusSummary, Summary, Transaction
-from src.repository import get_ts, get_transaction_by_id, get_transaction_summary, get_transaction_summary_by_status
+from src.repository import get_ts, get_transaction_by_id, get_transaction_summary, get_transaction_summary_by_status, get_transaction_risk
 
 app = FastAPI(title="Banking Transaction API")
 config = load_config()
@@ -41,3 +41,15 @@ def read_summary()-> dict[str, int|float]:
 @app.get("/summary/by-status", response_model=list[StatusSummary])
 def read_summary_by_status()->list[dict[str, int|float|str]]:
     return get_transaction_summary_by_status()
+
+@app.get("/transactions/{transaction_id}/risk")
+def read_transaction_risk(transaction_id:int):
+    risk_reasons = get_transaction_risk(transaction_id)
+    if risk_reasons is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Transaction not found",
+
+        )
+    
+    return risk_reasons

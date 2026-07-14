@@ -72,3 +72,13 @@ def test_transactions_offset():
 def test_transactions_invalid_limit():
     res = client.get("/transactions?limit=0")
     assert res.status_code == 422
+
+def test_transaction_risk():
+    res = client.get("/transactions/1001/risk")
+    assert res.status_code == 200
+    data = res.json()
+    assert "risk_reasons" in data
+
+def test_transaction_risk_not_found():
+    res = client.get("/transactions/9999/risk")
+    assert res.status_code == 404

@@ -113,3 +113,41 @@ def get_transaction_summary_by_status()->list[dict[str, int|float]]:
     rows = cursor.fetchall()
     connection.close()
     return [dict(row) for row in rows]
+
+def get_transaction_risk(transaction_id: int)-> dict[str, str|int|float|list[str]]|None:
+    transaction = get_transaction_by_id(transaction_id)
+    risk_reasons=[]
+
+    if transaction is None:
+        return None
+    
+    amount = float(transaction["amount"])
+    status = str(transaction["status"])
+    channel = str(transaction["channel"])
+
+    if amount>1000:
+        risk_reasons.append("HIGH_AMOUNT")
+
+    if status == "flagged":
+        risk_reasons.append("FLAGGED STATUS")
+
+    if channel == "online" and amount>=500:
+        risk_reasons.append("HIGH_VALUE_ONLINE_TRANSACTION")
+
+    if len(risk_reasons)==0:
+        risk_level = "low"
+    elif len(risk_reasons)==1:
+        risk_level = "medium"
+    else:
+        risk_level = "high"
+
+    return {
+        "transaction_id":transaction["transaction_id"],
+        "amount": amount,
+        "status": status,
+        "channel": channel,
+        "risk_level": risk_level,
+        "risk_reasons": risk_reasons
+
+    }
+
