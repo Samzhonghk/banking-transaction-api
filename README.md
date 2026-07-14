@@ -41,3 +41,33 @@ python -m ruff check .
 
 ## Open
 http://127.0.0.1:8000/docs
+
+
+
+## Run With Docker
+
+Build the Docker image:
+
+```bash
+docker build -t banking-transaction-api .
+
+## Run With Docker
+
+Build the Docker image:
+
+
+
+```bash
+docker build -t banking-transaction-api .
+
+
+## Run the API container:
+docker run -p 8000:8000 banking-transaction-api
+
+
+## Open the API:
+http://127.0.0.1:8000/health
+http://127.0.0.1:8000/docs
+
+
+
