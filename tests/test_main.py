@@ -57,3 +57,18 @@ def test_transactions_invalid_status():
     assert res.json() == {
         "detail": "Invalid status"
     }
+
+def test_transaction_limit():
+    res = client.get("/transactions?limit=1")
+    assert res.status_code == 200
+    assert len(res.json()) == 1
+
+
+def test_transactions_offset():
+    first = client.get("/transactions?limit=1&offset=0").json()[0]
+    second = client.get("/transactions?limit=1&offset=1").json()[0]
+    assert first["transaction_id"] != second["transaction_id"]
+
+def test_transactions_invalid_limit():
+    res = client.get("/transactions?limit=0")
+    assert res.status_code == 422

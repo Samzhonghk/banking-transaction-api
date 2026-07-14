@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from src.config import load_config
 from src.repository import get_ts, get_transaction_by_id, get_transaction_summary, get_transaction_summary_by_status
 
@@ -12,13 +12,17 @@ def health_check()->dict[str, str]:
     return {"status": "ok"}
 
 @app.get("/transactions")
-def get_transactions_list(status: str|None=None)->list[dict[str, str|int|float]]:
+def get_transactions_list(
+    status: str|None=None, 
+    limit: int=Query(default=10, ge=1, le=100),
+    offset: int=Query(default=0, ge=0),
+    )->list[dict[str, str|int|float]]:
     if status is not None and status not in allowed_statuses:
         raise HTTPException(
             status_code=400,
             detail="Invalid status" )
     
-    return get_ts(status)
+    return get_ts(status, limit, offset)
 
 
 @app.get("/transactions/{transaction_id}")

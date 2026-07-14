@@ -1,6 +1,6 @@
 from src.database import get_connection
 
-def get_ts(status: str|None=None)-> list[dict[str, int|float|str]]:
+def get_ts(status: str|None=None, limit: int=10, offset: int = 0)-> list[dict[str, int|float|str]]:
     connection = get_connection()
     cursor = connection.cursor()
 
@@ -18,8 +18,10 @@ def get_ts(status: str|None=None)-> list[dict[str, int|float|str]]:
                 status,
                 channel
             FROM transactions
-            ORDER BY transaction_id;
-            """
+            ORDER BY transaction_id
+            LIMIT ? OFFSET ?;
+            """,
+            (limit, offset)
         )
     else:
         cursor.execute(
@@ -35,9 +37,10 @@ def get_ts(status: str|None=None)-> list[dict[str, int|float|str]]:
                 channel
             FROM transactions
             WHERE status = ?
-            ORDER BY transaction_id;
+            ORDER BY transaction_id
+            LIMIT ? OFFSET ?;
             """,
-            (status,),
+            (status, limit, offset)
         )
 
     rows = cursor.fetchall()
